@@ -1,0 +1,54 @@
+echo "=== 1. Создаём продукты ==="
+curl -s -X POST http://localhost:8080/api/products \
+  -H "Content-Type: application/json" \
+  -d '{"name":"iPhone 15","description":"Новый смартфон","price":999.99,"quantityInStock":10}'
+echo ""
+
+curl -s -X POST http://localhost:8080/api/products \
+  -H "Content-Type: application/json" \
+  -d '{"name":"MacBook Pro","description":"Мощный ноутбук","price":2499.99,"quantityInStock":5}'
+echo ""
+
+curl -s -X POST http://localhost:8080/api/products \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Чехол","description":"Силиконовый","price":19.99,"quantityInStock":100}'
+echo ""
+
+echo ""
+echo "=== 2. Создаём клиента ==="
+curl -s -X POST http://localhost:8080/api/customers \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"Иван","lastName":"Петров","email":"ivan@example.com","contactNumber":"+79123456789"}'
+echo ""
+
+echo ""
+echo "=== 3. Создаём заказ (iPhone + MacBook) ==="
+curl -s -X POST http://localhost:8080/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"customerId":1,"productIds":[1,2],"shippingAddress":"Москва, ул. Тверская, д. 1"}'
+echo ""
+
+echo ""
+echo "=== 4. Получаем список продуктов ==="
+curl -s http://localhost:8080/api/products
+echo ""
+
+echo ""
+echo "=== 5. Получаем заказ ==="
+curl -s http://localhost:8080/api/orders/1
+echo ""
+
+echo ""
+echo "=== 6. Проверяем остатки iPhone (должно быть 9) ==="
+curl -s http://localhost:8080/api/products/1
+echo ""
+
+echo ""
+echo "=== 7. Пробуем удалить iPhone (он в заказе — ожидаем 409) ==="
+curl -s -X DELETE http://localhost:8080/api/products/1
+echo ""
+
+echo ""
+echo "=== 8. Удаляем чехол (не в заказе — ожидаем 204) ==="
+curl -s -o /dev/null -w "%{http_code}" -X DELETE http://localhost:8080/api/products/3
+echo " (204 = No Content)"
